@@ -1,11 +1,33 @@
 Package: respondersig
-Title: What the Package Does (One Line, Title Case)
-Version: 0.0.0.9000
-Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
-Description: What the package does (one paragraph).
-License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
-    license
+Title: Defines responder/non-responder microbial signatures
+Version: 0.1.0
+Authors@R:
+    c(person(given = "Caroline",
+           family = "Dravillas",
+           role = c("aut"),
+           comment = c(ORCID = "0000-0002-3374-4909")),
+    person(given = "Daniel",
+           family = "Spakowicz",
+           role = c("aut", "cre"),
+           email = "daniel.spakowicz@osumc.edu",
+           comment = c(ORCID = "0000-0003-2314-6435"))
+     )
+Maintainer: Daniel Spakowicz <daniel.spakowicz@osumc.edu>
+Depends: R (>= 4.0.0)
+Imports:
+    dplyr,
+    tidyr,
+    mixOmics,
+    PLSDAbatch,
+    vegan,
+    tidyverse,
+    ggplot2,
+    gridExtra,
+    tibble
+Description: Defines responder/non-responder microbial signatures from uniformly
+    processed data collected from a multitude of ICI/response clinical trials. 
+License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.2
+

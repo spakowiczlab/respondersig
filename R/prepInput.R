@@ -56,19 +56,23 @@ prepInput <- function(tax,
     if(data.type == "Counts"){
       stop("We do not yet have counts available for Metaphlan3")
     }else{
+      data("met3ra", package = "respondersig")  # This loads the dataset
       met.tab <- get("met3ra", envir = asNamespace("respondersig"))
     }
   }else{
     if(data.type == "Counts"){
       stop("We do not yet have counts available for Metaphlan4")
     }else{
+      data("met4ra", package = "respondersig")  # This loads the dataset
       met.tab <- get("met4ra", envir = asNamespace("respondersig"))
     }
   }
 
   # get response and time point info for respondersig data set
   # will want to update path and store data in .Rdata
-  r.meta <- get("meta", envir = asNamespace("respondersig"))
+  data("metadata", package = "respondersig")  # This loads the dataset
+  r.meta <- get("metadata", envir = asNamespace("respondersig"))
+
 
   # Filter to desired timepoint
   if(timepoint == "Post-treatment"){

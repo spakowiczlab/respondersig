@@ -38,7 +38,7 @@ NULL
 #' This dataset contains metadata associated with the respondersig data.
 #' It includes sample sample timepoints, response, and origin dataset.
 #'
-#' @format A data frame with 250 rows and 2 columns:
+#' @format A data frame with 250 rows and 4 columns:
 #' \describe{
 #'   \item{sample}{Sample identifiers}
 #'   \item{timepoint}{Timepoint of collection (e.g., pre, post)}
@@ -46,6 +46,6 @@ NULL
 #'   \item{dataset}{Study from which the sample originated}
 #'   ...
 #' }
-#' @name meta
+#' @name metadata
 #' @docType data
 NULL

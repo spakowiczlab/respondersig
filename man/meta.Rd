@@ -5,7 +5,7 @@
 \alias{meta}
 \title{Metadata Dataset}
 \format{
-A data frame with \link{number} rows and \link{number} columns:
+A data frame with 250 rows and 2 columns:
 \describe{
 \item{sample}{Sample identifiers}
 \item{timepoint}{Timepoint of collection (e.g., pre, post)}

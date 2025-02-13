@@ -1,8 +1,8 @@
 #' Metaphlan3 RA Dataset
 #'
 #' This dataset contains the Metaphlan3 RA data for microbial taxonomic profiles.
-#'
-#' @format A data frame with [162662] rows and [5] columns:
+#
+#' @format A data frame with 162662 rows and 5 columns:
 #' \describe{
 #'   \item{clade_name}{Microbial taxon name}
 #'   \item{TaxNum}{}
@@ -12,7 +12,7 @@
 #'
 #'   ...
 #' }
-#' @name met3-ra
+#' @name met3ra
 #' @docType data
 NULL
 
@@ -20,7 +20,7 @@ NULL
 #'
 #' This dataset contains the Metaphlan4 data for microbial taxonomic profiles.
 #'
-#' @format A data frame with [181225] rows and [5] columns:
+#' @format A data frame with 181225 rows and 5 columns:
 #' \describe{
 #'   \item{clade_name}{Microbial taxon name}
 #'   \item{TaxNum}{}
@@ -29,7 +29,7 @@ NULL
 #'   \item{sample}{Sample identifiers}
 #'   ...
 #' }
-#' @name met4-ra
+#' @name met4ra
 #' @docType data
 NULL
 
@@ -38,7 +38,7 @@ NULL
 #' This dataset contains metadata associated with the respondersig data.
 #' It includes sample sample timepoints, response, and origin dataset.
 #'
-#' @format A data frame with [number] rows and [number] columns:
+#' @format A data frame with 250 rows and 2 columns:
 #' \describe{
 #'   \item{sample}{Sample identifiers}
 #'   \item{timepoint}{Timepoint of collection (e.g., pre, post)}

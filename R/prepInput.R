@@ -18,6 +18,7 @@ utils::globalVariables(c("RelAbun", "Taxonomy", "clade_name", "relative_abundanc
 #'
 #' @import tidyverse dplyr tidyr mixOmics PLSDAbatch ggplot2 tibble
 #' @importFrom gridExtra grid.arrange
+#' @importFrom utils data
 #'
 #' @return \code{prepInput} returns a respondersig object storing the user data combined with respondersig data, with several batch corrected data options.
 #'
@@ -56,21 +57,17 @@ prepInput <- function(tax,
     if(data.type == "Counts"){
       stop("We do not yet have counts available for Metaphlan3")
     }else{
-      data("met3ra", package = "respondersig")  # This loads the dataset
       met.tab <- get("met3ra", envir = asNamespace("respondersig"))
     }
   }else{
     if(data.type == "Counts"){
       stop("We do not yet have counts available for Metaphlan4")
     }else{
-      data("met4ra", package = "respondersig")  # This loads the dataset
       met.tab <- get("met4ra", envir = asNamespace("respondersig"))
     }
   }
 
   # get response and time point info for respondersig data set
-  # will want to update path and store data in .Rdata
-  data("metadata", package = "respondersig")  # This loads the dataset
   r.meta <- get("metadata", envir = asNamespace("respondersig"))
 
 

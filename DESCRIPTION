@@ -19,7 +19,6 @@ Imports:
     tidyr,
     mixOmics,
     PLSDAbatch,
-    vegan,
     tidyverse,
     ggplot2,
     gridExtra,

@@ -27,10 +27,10 @@ prepInput(
 
 \item{timepoint}{a character string specifying the timepoint. Must be \code{"Pre-treatment"}, \code{"Post-treatment"}, or \code{"All"}. (default is \code{"Pre-treatment"})}
 
-\item{batch.correct}{a Boolean value indicating whether you want batch correction \code{TRUE} or not \code{FALSE} (default is \code{TRUE})}
+\item{batch.correct}{a boolean value indicating whether you want batch correction \code{TRUE} or not \code{FALSE} (default is \code{TRUE})}
 }
 \value{
-\code{prepInput} returns a respondersig object storing the user data combined with respondersig data, with different batch correction options.
+\code{prepInput} returns a respondersig object storing the user data combined with respondersig data, with several batch corrected data options.
 }
 \description{
 A detailed description of what the function does.

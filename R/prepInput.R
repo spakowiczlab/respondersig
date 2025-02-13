@@ -14,11 +14,12 @@ utils::globalVariables(c("RelAbun", "Taxonomy", "clade_name", "relative_abundanc
 #' @param data.type a character string specifying data type. Must be `"RA"` or `"counts"`. (default is \code{"RA"})
 #' @param tax.level a character string specifying desired taxonomic level. Must be `"Kingdom"`, `"Phylum"`, `"Class"`, `"Order"`, `"Family"`, `"Genus"`, `"Species"`, `"Strain"`, or `"All"`. (default is \code{"Genus"})
 #' @param timepoint a character string specifying the timepoint. Must be `"Pre-treatment"`, `"Post-treatment"`, or `"All"`. (default is \code{"Pre-treatment"})
-#' @param batch.correct a Boolean value indicating whether you want batch correction `TRUE` or not `FALSE` (default is \code{TRUE})
+#' @param batch.correct a boolean value indicating whether you want batch correction `TRUE` or not `FALSE` (default is \code{TRUE})
 #'
-#' @import tidyverse dplyr tidyr mixOmics vegan PLSDAbatch ggplot2 gridExtra tibble
+#' @import tidyverse dplyr tidyr mixOmics PLSDAbatch ggplot2 tibble
+#' @importFrom gridExtra grid.arrange
 #'
-#' @return \code{prepInput} returns a respondersig object storing the user data combined with respondersig data, with different batch correction options.
+#' @return \code{prepInput} returns a respondersig object storing the user data combined with respondersig data, with several batch corrected data options.
 #'
 #' @export
 #'
@@ -55,21 +56,19 @@ prepInput <- function(tax,
     if(data.type == "Counts"){
       stop("We do not yet have counts available for Metaphlan3")
     }else{
-      data("met3-ra", package = "respondersig")
-      met.tab <- met3
+      met.tab <- get("met3ra", envir = asNamespace("respondersig"))
     }
   }else{
     if(data.type == "Counts"){
       stop("We do not yet have counts available for Metaphlan4")
     }else{
-      data("met4-ra", package = "respondersig")
-      met.tab <- met4
+      met.tab <- get("met4ra", envir = asNamespace("respondersig"))
     }
   }
 
   # get response and time point info for respondersig data set
   # will want to update path and store data in .Rdata
-  data("meta", package = "respondersig")
+  r.meta <- get("meta", envir = asNamespace("respondersig"))
 
   # Filter to desired timepoint
   if(timepoint == "Post-treatment"){

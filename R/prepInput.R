@@ -70,7 +70,8 @@ prepInput <- function(tax,
   }
 
   # get response and time point info for respondersig data set
-  r.meta <- get("metadata", envir = asNamespace("respondersig"))
+  r.meta <- metadata
+  #r.meta <- get("metadata", envir = asNamespace("respondersig"))
 
 
   # Filter to desired timepoint

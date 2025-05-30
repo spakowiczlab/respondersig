@@ -57,13 +57,15 @@ prepInput <- function(tax,
     if(data.type == "Counts"){
       stop("We do not yet have counts available for Metaphlan3")
     }else{
-      met.tab <- get("met3ra", envir = asNamespace("respondersig"))
+      met.tab <- met3ra
+      #met.tab <- get("met3ra", envir = asNamespace("respondersig"))
     }
   }else{
     if(data.type == "Counts"){
       stop("We do not yet have counts available for Metaphlan4")
     }else{
-      met.tab <- get("met4ra", envir = asNamespace("respondersig"))
+      met.tab <- met4ra
+      #met.tab <- get("met4ra", envir = asNamespace("respondersig"))
     }
   }
 

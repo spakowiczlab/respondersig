@@ -14,7 +14,11 @@ A data frame with 250 rows and 4 columns:
 ...
 }
 }
+\usage{
+metadata
+}
 \description{
 This dataset contains metadata associated with the respondersig data.
 It includes sample sample timepoints, response, and origin dataset.
 }
+\keyword{datasets}

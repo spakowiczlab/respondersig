@@ -16,6 +16,10 @@ A data frame with 162662 rows and 5 columns:
 ...
 }
 }
+\usage{
+met3ra
+}
 \description{
 This dataset contains the Metaphlan3 RA data for microbial taxonomic profiles.
 }
+\keyword{datasets}

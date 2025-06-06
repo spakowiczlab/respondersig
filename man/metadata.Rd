@@ -7,11 +7,10 @@
 \format{
 A data frame with 250 rows and 4 columns:
 \describe{
-\item{sample}{Sample identifiers}
+\item{sample}{Sample identifier}
 \item{timepoint}{Timepoint of collection (e.g., pre, post)}
 \item{response}{Response type (e.g., responder, non-responder)}
 \item{dataset}{Study from which the sample originated}
-...
 }
 }
 \usage{
@@ -19,6 +18,6 @@ metadata
 }
 \description{
 This dataset contains metadata associated with the respondersig data.
-It includes sample sample timepoints, response, and origin dataset.
+It includes sample timepoints, response categories, and originating datasets.
 }
 \keyword{datasets}

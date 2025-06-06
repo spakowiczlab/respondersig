@@ -5,21 +5,22 @@
 \alias{met3ra}
 \title{Metaphlan3 RA Dataset}
 \format{
-A data frame with 162662 rows and 5 columns:
+A data frame with 162,662 rows and 5 columns:
 \describe{
 \item{clade_name}{Microbial taxon name}
-\item{TaxNum}{}
+\item{TaxNum}{Taxonomic identifier (optional or NA if missing)}
 \item{relative_abundance}{Relative abundance of the clade in the sample}
-\item{Alternative.Tax}{Alternative microbial taxon name}
-\item{sample}{Sample identifiers}
-
-...
+\item{Alternative.Tax}{Alternative microbial taxon name (if available)}
+\item{sample}{Sample identifier}
 }
+}
+\source{
+Internally compiled from MetaPhlAn3 pipeline
 }
 \usage{
 met3ra
 }
 \description{
-This dataset contains the Metaphlan3 RA data for microbial taxonomic profiles.
+This dataset contains the Metaphlan3 relative abundance (RA) data for microbial taxonomic profiles.
 }
 \keyword{datasets}

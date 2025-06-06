@@ -1,6 +1,3 @@
-utils::globalVariables(c("RelAbun", "Taxonomy", "clade_name", "relative_abundance"))
-
-
 #' Combines user data with respondersig data per user specifications.
 #'
 #' A detailed description of what the function does.
@@ -33,6 +30,9 @@ prepInput <- function(tax,
                       timepoint = "Pre-treatment",
                       batch.correct = TRUE
 ){
+  utils::data("met3ra", package = "respondersig")
+  utils::data("met4ra", package = "respondersig")
+  utils::data("metadata", package = "respondersig")
 
   # check input values and return error if not valid
   if (!met.version %in% c("Metaphlan3", "Metaphlan4")) {

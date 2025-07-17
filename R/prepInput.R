@@ -2,8 +2,6 @@
 #'
 #' A detailed description of what the function does.
 #'
-#' @param tax a logical value indicating
-#' whether to print the statement (default is \code{TRUE})
 #'
 #' @param tax A dataframe with standard aggregated Metaphlan output, included a `sample` column
 #' @param meta A dataframe with 2 columns - `sample` and `response`. `sample` should correspond to `sample` in tax df.
@@ -11,7 +9,7 @@
 #' @param data.type a character string specifying data type. Must be `"RA"` or `"counts"`. (default is \code{"RA"})
 #' @param tax.level a character string specifying desired taxonomic level. Must be `"Kingdom"`, `"Phylum"`, `"Class"`, `"Order"`, `"Family"`, `"Genus"`, `"Species"`, `"Strain"`, or `"All"`. (default is \code{"Genus"})
 #' @param timepoint a character string specifying the timepoint. Must be `"Pre-treatment"`, `"Post-treatment"`, or `"All"`. (default is \code{"Pre-treatment"})
-#' @param batch.correct a boolean value indicating whether you want batch correction `TRUE` or not `FALSE` (default is \code{TRUE})
+#' @param batch.correct a logical value value indicating whether you want batch correction `TRUE` or not `FALSE` (default is \code{TRUE})
 #'
 #' @import tidyverse dplyr tidyr mixOmics PLSDAbatch ggplot2 tibble
 #' @importFrom gridExtra grid.arrange

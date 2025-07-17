@@ -22,7 +22,8 @@ Imports:
     tidyverse,
     ggplot2,
     gridExtra,
-    tibble
+    tibble,
+    cowplot
 Description: Defines responder/non-responder microbial signatures from uniformly
     processed data collected from a multitude of ICI/response clinical trials. 
 License: MIT + file LICENSE

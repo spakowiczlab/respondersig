@@ -15,12 +15,12 @@
 #' @importFrom gridExtra grid.arrange
 #' @importFrom utils data
 #'
-#' @return \code{prepInput} returns a respondersig object storing the user data combined with respondersig data, with several batch corrected data options.
+#' @return \code{prep_input} returns a respondersig object storing the user data combined with respondersig data, with several batch corrected data options.
 #'
 #' @export
 #'
 #'
-prepInput <- function(tax,
+prep_input <- function(tax,
                       meta,
                       met.version = "Metaphlan4",
                       data.type = "RA",

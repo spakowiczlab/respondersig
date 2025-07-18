@@ -67,6 +67,11 @@ rsig_plot <- function(rsig.ob, batch.correction = "Uncorrected",
   if(is.null(resp)){resp <- rsig.ob[["Response"]]}else{resp <- as.factor(resp)}
   if(is.null(hull)){hull <- rsig.ob[["Response"]]}else{hull <- as.factor(hull)}
 
+  # # Then attach these to your data
+  data$batch <- batch
+  data$resp <- resp
+  data$hull <- hull
+
   # if (!is.null(batch)) batch <- as.factor(batch)
   # if (!is.null(resp)) resp <- as.factor(resp)
   # if (!is.null(hull)) hull <- as.factor(hull)
@@ -78,16 +83,17 @@ rsig_plot <- function(rsig.ob, batch.correction = "Uncorrected",
 
   # color set
   if(is.null(color.set)){
+    color.set <- c("#3B9AB2", "#E69F00", "#CC6677", "#F21A00", "#EBCC2A","#999933","#009E73")
     #color.set <- color.mixo(seq_len(10))
-    color.set <- c('#D55E00','#999999', "red3", '#388ECC', '#F0E442', "purple4", "purple4", "burlywood3")
+    #color.set <- c('#D55E00','#999999', "red3", '#388ECC', '#F0E442', "purple4", "purple4", "burlywood3")
   }else{
     color.set <- color.set
   }
 
   # main plot
   pMain <- ggplot(data = data, aes(x = data[ ,1], y = data[ ,2],
-                                   color = resp, shape = batch)) +
-    geom_point() +
+                                   color = resp)) +
+    geom_point(aes(shape = batch)) +
     xlab(paste0('PC1: ', round(as.numeric(expl.var[1])*100),
                 '% expl.var')) +
     ylab(paste0('PC2: ', round(as.numeric(expl.var[2])*100),
@@ -114,7 +120,8 @@ rsig_plot <- function(rsig.ob, batch.correction = "Uncorrected",
   # top density plot
   pTop <- ggplot(data = data, aes(x = data[ ,1], fill = resp,
                                   linetype = batch)) +
-    geom_density(linewidth = density.lwd, alpha = 0.5) + ylab('Density') +
+    geom_density(linewidth = density.lwd, alpha = 0.5) +
+    ylab('Density') +
     theme(axis.title.x = element_blank(),
           axis.title.y = element_text(size = rel(0.8)),
           plot.title = element_text(hjust = 0.5, size = rel(title.cex)),
@@ -127,7 +134,8 @@ rsig_plot <- function(rsig.ob, batch.correction = "Uncorrected",
   # right density plot
   pRight <- ggplot(data = data, aes(x = data[ ,2],
                                     fill = resp, linetype = batch)) +
-    geom_density(linewidth = density.lwd, alpha = 0.5) +  coord_flip() +
+    geom_density(linewidth = density.lwd, alpha = 0.5) +
+    coord_flip() +
     ylab('Density') +
     theme(axis.title.x = element_text(size = rel(0.8)),
           axis.title.y = element_blank(), axis.line = element_blank(),

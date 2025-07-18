@@ -5,7 +5,7 @@
 \title{Plot a respondersig object as PCA with batch and response overlays}
 \usage{
 rsig_plot(
-  object,
+  rsig.ob,
   batch.correction = "Uncorrected",
   batch = NULL,
   resp = NULL,
@@ -23,14 +23,14 @@ rsig_plot(
 )
 }
 \arguments{
-\item{object}{A \code{respondersig} object.}
+\item{rsig.ob}{A \code{respondersig} object.}
 
 \item{batch.correction}{A character string specifying which batch correction to
 use as input to the plot.Must be one of \code{"Uncorrected"}, \code{"Log.transformed"},
 \code{"PLSDA"}, or \code{"sPLSDA"} (default is \code{"Uncorrected"}).}
 
 \item{batch}{A character or factor vector specifying the batch assignment
-for each sample. Must match the length of samples in \code{object} Optional.}
+for each sample. Must match the length of samples in \code{rsig.ob} Optional.}
 
 \item{resp}{A character or factor vector specifying the response group
 (e.g., responder vs non-responder) for each sample. Optional.}
@@ -72,7 +72,7 @@ Default is \code{0.75}.}
 A ggplot2-based PCA plot with optional density plots and group ellipses.
 }
 \description{
-This function creates a PCA plot from a \code{respondersig} object using
+This function creates a PCA plot from a \code{respondersig} rsig.ob using
 components derived from mixOmics. It overlays batch and response group
 information, adds confidence ellipses, and optionally includes top and right
 density plots. The function supports multiple versions of batch correction.

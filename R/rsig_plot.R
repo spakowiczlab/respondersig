@@ -1,17 +1,17 @@
 
 #' Plot a respondersig object as PCA with batch and response overlays
 #'
-#' This function creates a PCA plot from a \code{respondersig} object using
+#' This function creates a PCA plot from a \code{respondersig} rsig.ob using
 #' components derived from mixOmics. It overlays batch and response group
 #' information, adds confidence ellipses, and optionally includes top and right
 #' density plots. The function supports multiple versions of batch correction.
 #'
-#' @param object A \code{respondersig} object.
+#' @param rsig.ob A \code{respondersig} object.
 #' @param batch.correction A character string specifying which batch correction to
 #'   use as input to the plot.Must be one of \code{"Uncorrected"}, \code{"Log.transformed"},
 #'   \code{"PLSDA"}, or \code{"sPLSDA"} (default is \code{"Uncorrected"}).
 #' @param batch A character or factor vector specifying the batch assignment
-#'   for each sample. Must match the length of samples in \code{object} Optional.
+#'   for each sample. Must match the length of samples in \code{rsig.ob} Optional.
 #' @param resp A character or factor vector specifying the response group
 #'   (e.g., responder vs non-responder) for each sample. Optional.
 #' @param hull A character or factor vector used to draw group-wise confidence
@@ -44,7 +44,7 @@
 #'
 #' @return A ggplot2-based PCA plot with optional density plots and group ellipses.
 #' @export
-rsig_plot <- function(object, batch.correction = "Uncorrected",
+rsig_plot <- function(rsig.ob, batch.correction = "Uncorrected",
                               batch = NULL, resp = NULL, hull = NULL,
                               xlim = NULL, ylim = NULL,
                               color.set = NULL,
@@ -59,15 +59,13 @@ rsig_plot <- function(object, batch.correction = "Uncorrected",
   #   stop("'met.version' argument must be one of: 'Metaphlan3','Metaphlan4'")
   # }
 
-  pca <- mixOmics::pca(object[[batch.correction]], ncomp = 3, scale = TRUE)
+  pca <- mixOmics::pca(rsig.ob[[batch.correction]], ncomp = 3, scale = TRUE)
   data <- as.data.frame(pca[['variates']][['X']])
-  batch <- object[["Group"]]
-  resp<- object[["Response"]]
   expl.var <- pca[['prop_expl_var']][['X']]
 
-  if(is.null(batch)){batch <- batch}else{batch <- as.factor(batch)}
-  if(is.null(resp)){resp <- resp}else{resp <- as.factor(resp)}
-  if(is.null(hull)){hull <- hull}else{hull <- as.factor(hull)}
+  if(is.null(batch)){batch <- rsig.ob[["Group"]]}else{batch <- as.factor(batch)}
+  if(is.null(resp)){resp <- rsig.ob[["Response"]]}else{resp <- as.factor(resp)}
+  if(is.null(hull)){hull <- rsig.ob[["Response"]]}else{hull <- as.factor(hull)}
 
   # if (!is.null(batch)) batch <- as.factor(batch)
   # if (!is.null(resp)) resp <- as.factor(resp)

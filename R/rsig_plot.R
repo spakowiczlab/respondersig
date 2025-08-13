@@ -63,6 +63,9 @@ rsig_plot <- function(rsig.ob, batch.correction = "Uncorrected",
   data <- as.data.frame(pca[['variates']][['X']])
   expl.var <- pca[['prop_expl_var']][['X']]
 
+  # rename columns for plotting
+  names(data)[1:3] <- c("PC1", "PC2", "PC3")
+
   if(is.null(batch)){batch <- rsig.ob[["Group"]]}else{batch <- as.factor(batch)}
   if(is.null(resp)){resp <- rsig.ob[["Response"]]}else{resp <- as.factor(resp)}
   if(is.null(hull)){hull <- rsig.ob[["Response"]]}else{hull <- as.factor(hull)}
@@ -98,9 +101,13 @@ rsig_plot <- function(rsig.ob, batch.correction = "Uncorrected",
                 '% expl.var')) +
     ylab(paste0('PC2: ', round(as.numeric(expl.var[2])*100),
                 '% expl.var')) +
-    scale_shape_manual(values = c(19, 0, 1, 2, 6, 4)) +
+    scale_shape_manual(values = c(0, 1, 2, 6, 4, 19)) +
     scale_color_manual(values = color.set) +
-    stat_ellipse(aes(group = hull, color = hull), size = 0.2) +
+    stat_ellipse(
+      data = subset(data, !is.na(hull)),      # only non-NA hulls
+      aes(x = PC1, y = PC2, group = hull, color = hull),
+      size = 0.2
+    ) +
     theme_bw() +
     labs(colour = resp.legend.title, shape = batch.legend.title) +
     scale_x_continuous(limits = xlim) +

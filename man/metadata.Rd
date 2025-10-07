@@ -10,7 +10,42 @@ A data frame with 250 rows and 4 columns:
 \item{sample}{Sample identifier}
 \item{timepoint}{Timepoint of collection (e.g., pre, post)}
 \item{response}{Response type (e.g., responder, non-responder)}
+\item{city}{}
+\item{country}{}
 \item{dataset}{Study from which the sample originated}
+\item{age}{}
+\item{sex}{}
+\item{bmi}{}
+\item{irAE}{}
+\item{days}{Days of samples collection from C1D1}
+\item{immunotherapy}{}
+\item{drug.regimen}{}
+\item{ldh}{}
+\item{ifn}{}
+\item{stage}{}
+\item{progressed}{}
+\item{vital_status}{}
+\item{pfs}{}
+\item{os}{}
+\item{RECIST}{}
+\item{ppi}{}
+\item{h2ra}{}
+\item{patient_id}{}
+\item{met_site}{}
+\item{race}{}
+\item{ethnicity}{}
+\item{adjuvant}{}
+\item{week}{}
+\item{months_to_progression}{}
+\item{months_followed}{}
+\item{any_prog}{}
+\item{months_to_death}{}
+\item{antibio_flag_6mo}{}
+\item{antibio_flag_1mo}{}
+\item{mel.type}{}
+\item{muts}{}
+\item{numberofbaselinemets}{}
+\item{age.bin}{age < 70 = 0 'Young', age >=70 = 1 'Old'}
 }
 }
 \usage{
@@ -18,6 +53,7 @@ metadata
 }
 \description{
 This dataset contains metadata associated with the respondersig data.
-It includes sample timepoints, response categories, and originating datasets.
+It includes sample timepoints, response categories, and originating datasets,
+and a variety of other clinical variables, such as age, irAE, and BMI.
 }
 \keyword{datasets}

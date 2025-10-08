@@ -6,7 +6,19 @@
 #' information, adds confidence ellipses, and optionally includes top and right
 #' density plots. The function supports multiple versions of batch correction.
 #'
-#' @param rsig.ob A \code{respondersig} object.
+#' @param rsig.ob A \code{respondersig} object (named list) containing:
+#'   \describe{
+#'     \item{Dataset}{A character vector specifying the dataset label for each sample
+#'       (e.g., "Experimental", "Reference").}
+#'     \item{Group}{A factor or character vector specifying the primary grouping
+#'       variable (e.g., responder vs. non-responder).}
+#'     \item{Clinical}{A data frame containing other clinical or metadata variables.}
+#'     \item{Uncorrected}{A data frame with samples as rows and features as columns,
+#'       representing the uncorrected data.}
+#'     \item{Log.transformed}{(Optional) A data frame representing log-transformed data.}
+#'     \item{PLSDA}{(Optional) A data frame representing PLS-DA transformed data.}
+#'     \item{sPLSDA}{(Optional) A data frame representing sparse PLS-DA transformed data.}
+#'   }
 #' @param batch.correction A character string specifying which batch correction to
 #'   use as input to the plot.Must be one of \code{"Uncorrected"}, \code{"Log.transformed"},
 #'   \code{"PLSDA"}, or \code{"sPLSDA"} (default is \code{"Uncorrected"}).
@@ -58,6 +70,10 @@ rsig_plot <- function(rsig.ob, batch.correction = "Uncorrected",
   # if (!batch %in% c("Uncorrected", "Log.transformed", "PLSDA", "sPLSDA")) {
   #   stop("'met.version' argument must be one of: 'Metaphlan3','Metaphlan4'")
   # }
+  if (!batch.correction %in% names(rsig.ob)) {
+    stop(paste0("'", batch.correction, "' not found in rsig.ob. ",
+                "Valid options are: ", paste(names(rsig.ob)[!(names(rsig.ob) %in% c('Dataset','Group','Clinical'))], collapse = ', ')))
+  }
 
   pca <- mixOmics::pca(rsig.ob[[batch.correction]], ncomp = 3, scale = TRUE)
   data <- as.data.frame(pca[['variates']][['X']])
@@ -66,9 +82,9 @@ rsig_plot <- function(rsig.ob, batch.correction = "Uncorrected",
   # rename columns for plotting
   names(data)[1:3] <- c("PC1", "PC2", "PC3")
 
-  if(is.null(batch)){batch <- rsig.ob[["Group"]]}else{batch <- as.factor(batch)}
-  if(is.null(resp)){resp <- rsig.ob[["Response"]]}else{resp <- as.factor(resp)}
-  if(is.null(hull)){hull <- rsig.ob[["Response"]]}else{hull <- as.factor(hull)}
+  if(is.null(batch)){batch <- rsig.ob[["Dataset"]]}else{batch <- as.factor(batch)}
+  if(is.null(resp)){resp <- rsig.ob[["Group"]]}else{resp <- as.factor(resp)}
+  if(is.null(hull)){hull <- rsig.ob[["Group"]]}else{hull <- as.factor(hull)}
 
   # # Then attach these to your data
   data$batch <- batch

@@ -23,7 +23,19 @@ rsig_plot(
 )
 }
 \arguments{
-\item{rsig.ob}{A \code{respondersig} object.}
+\item{rsig.ob}{A \code{respondersig} object (named list) containing:
+\describe{
+\item{Dataset}{A character vector specifying the dataset label for each sample
+(e.g., "Experimental", "Reference").}
+\item{Group}{A factor or character vector specifying the primary grouping
+variable (e.g., responder vs. non-responder).}
+\item{Clinical}{A data frame containing other clinical or metadata variables.}
+\item{Uncorrected}{A data frame with samples as rows and features as columns,
+representing the uncorrected data.}
+\item{Log.transformed}{(Optional) A data frame representing log-transformed data.}
+\item{PLSDA}{(Optional) A data frame representing PLS-DA transformed data.}
+\item{sPLSDA}{(Optional) A data frame representing sparse PLS-DA transformed data.}
+}}
 
 \item{batch.correction}{A character string specifying which batch correction to
 use as input to the plot.Must be one of \code{"Uncorrected"}, \code{"Log.transformed"},

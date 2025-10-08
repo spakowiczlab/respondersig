@@ -2,42 +2,42 @@
 % Please edit documentation in R/dist_to_centroid.R
 \name{dist_to_centroid}
 \alias{dist_to_centroid}
-\title{Calculate Distance to Responder & Non-Responder Centroids for Respondersig Object}
+\title{Calculate Distance to Group Centroids for Respondersig Object}
 \usage{
 dist_to_centroid(rsig.ob)
 }
 \arguments{
 \item{rsig.ob}{A respondersig object (named list) containing:
 \describe{
-\item{Group}{A vector specifying experimental group for each sample.}
-\item{Response}{A vector indicating response status, used to define centroids ("Responder" and "Non_Responder").}
+\item{Dataset}{A vector specifying dataset label (e.g., "Experimental", "Reference") for each sample.}
+\item{Group}{A vector specifying sample grouping, used to define centroids.}
+\item{Clinical}{A dataframe containing all other clinical information.}
 \item{Uncorrected}{A data frame with samples as rows and features as columns, representing the uncorrected data.}
 \item{Log.transformed}{(Optional) A data frame representing log-transformed data.}
 \item{PLSDA}{(Optional) A data frame representing PLS-DA transformed data.}
 \item{sPLSDA}{(Optional) A data frame representing sparse PLS-DA transformed data.}
 }
-Note: The object must include at least "Group", "Response", and one data matrix (e.g., "Uncorrected").}
+Note: The object must include at least "Dataset", "Group", and one data matrix (e.g., "Uncorrected").}
 }
 \value{
 A tibble (data frame) in long format containing:
 \describe{
 \item{Sample}{Sample identifiers (rownames of input matrices).}
-\item{ExperimentalGroup}{Response group label for each test sample (e.g., "R", "NR", or other labels).}
-\item{Centroid}{Indicates the centroid the distance corresponds to ("rsig.responder" or "rsig.nonresponder").}
+\item{Dataset}{Dataset label for each sample (e.g., "Experimental" or "Reference").}
+\item{Centroid}{Indicates the group whose centroid the distance corresponds to.}
 \item{Distance}{Euclidean distance from the sample to the specified centroid.}
 \item{Method}{The name of the data transformation method (e.g., "Uncorrected", "PLSDA").}
 }
 }
 \description{
-Computes Euclidean distances from test samples to group centroids ("Responder" and "Non_Responder")
+Computes Euclidean distances from test samples to group centroids
+(based on the \code{Group} variable, which may be any factor — not limited to "Responder"/"Non_Responder")
 across one or more data transformations (e.g., Uncorrected, Log-transformed, PLSDA, sPLSDA).
-The function accepts a respondersig object as input.
 }
 \examples{
 \dontrun{
-# Assuming rsig_input is a respondersig object as described
 dist_df <- dist_to_centroid(rsig_input)
-ggplot(dist_df, aes(x = Centroid, y = Distance, fill = ExperimentalGroup)) +
+ggplot(dist_df, aes(x = Centroid, y = Distance, fill = Dataset)) +
   geom_boxplot() +
   facet_wrap(~ Method)
 }

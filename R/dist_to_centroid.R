@@ -1,78 +1,77 @@
-#' Calculate Distance to Responder & Non-Responder Centroids for Respondersig Object
+#' Calculate Distance to Group Centroids for Respondersig Object
 #'
-#' Computes Euclidean distances from test samples to group centroids ("Responder" and "Non_Responder")
+#' Computes Euclidean distances from test samples to group centroids
+#' (based on the `Group` variable, which may be any factor — not limited to "Responder"/"Non_Responder")
 #' across one or more data transformations (e.g., Uncorrected, Log-transformed, PLSDA, sPLSDA).
-#' The function accepts a respondersig object as input.
 #'
 #' @param rsig.ob A respondersig object (named list) containing:
 #'   \describe{
-#'     \item{Group}{A vector specifying experimental group for each sample.}
-#'     \item{Response}{A vector indicating response status, used to define centroids ("Responder" and "Non_Responder").}
+#'     \item{Dataset}{A vector specifying dataset label (e.g., "Experimental", "Reference") for each sample.}
+#'     \item{Group}{A vector specifying sample grouping, used to define centroids.}
+#'     \item{Clinical}{A dataframe containing all other clinical information.}
 #'     \item{Uncorrected}{A data frame with samples as rows and features as columns, representing the uncorrected data.}
 #'     \item{Log.transformed}{(Optional) A data frame representing log-transformed data.}
 #'     \item{PLSDA}{(Optional) A data frame representing PLS-DA transformed data.}
 #'     \item{sPLSDA}{(Optional) A data frame representing sparse PLS-DA transformed data.}
 #'   }
-#'   Note: The object must include at least "Group", "Response", and one data matrix (e.g., "Uncorrected").
+#'   Note: The object must include at least "Dataset", "Group", and one data matrix (e.g., "Uncorrected").
 #'
 #' @return A tibble (data frame) in long format containing:
 #'   \describe{
 #'     \item{Sample}{Sample identifiers (rownames of input matrices).}
-#'     \item{ExperimentalGroup}{Response group label for each test sample (e.g., "R", "NR", or other labels).}
-#'     \item{Centroid}{Indicates the centroid the distance corresponds to ("rsig.responder" or "rsig.nonresponder").}
+#'     \item{Dataset}{Dataset label for each sample (e.g., "Experimental" or "Reference").}
+#'     \item{Centroid}{Indicates the group whose centroid the distance corresponds to.}
 #'     \item{Distance}{Euclidean distance from the sample to the specified centroid.}
 #'     \item{Method}{The name of the data transformation method (e.g., "Uncorrected", "PLSDA").}
 #'   }
 #'
 #' @examples
 #' \dontrun{
-#' # Assuming rsig_input is a respondersig object as described
 #' dist_df <- dist_to_centroid(rsig_input)
-#' ggplot(dist_df, aes(x = Centroid, y = Distance, fill = ExperimentalGroup)) +
+#' ggplot(dist_df, aes(x = Centroid, y = Distance, fill = Dataset)) +
 #'   geom_boxplot() +
 #'   facet_wrap(~ Method)
 #' }
 #'
 #' @export
+#'
 dist_to_centroid <- function(rsig.ob) {
 
   # identify which transformed matrices are available
-  # should work for 'Uncorrected' or batch corrected input
-  data_matrices <- rsig.ob[setdiff(names(rsig.ob), c("Group", "Response"))]
+  data_matrices <- rsig.ob[setdiff(names(rsig.ob), c("Dataset", "Group", "Clinical"))]
 
   # function to calculate distances for a single matrix
   calculate_distances <- function(data_matrix, method_name) {
-    centroid_groups <- c("Responder", "Non_Responder")
-    centroid_matrix <- data_matrix[rsig.ob$Response %in% centroid_groups, , drop = FALSE]
-    centroid_labels <- rsig.ob$Response[rsig.ob$Response %in% centroid_groups]
+    data_matrix <- as.matrix(data_matrix)
+    mode(data_matrix) <- "numeric"
 
-    # centroids for Responder and Non_Responder
-    responder_centroid <- colMeans(centroid_matrix[centroid_labels == "Responder", , drop = FALSE])
-    nonresponder_centroid <- colMeans(centroid_matrix[centroid_labels == "Non_Responder", , drop = FALSE])
+    centroid_groups <- unique(rsig.ob$Group)
 
-    # identify test samples: everything not used in centroids
-    is_centroid_sample <- rsig.ob$Response %in% centroid_groups
-    test_matrix <- data_matrix[!is_centroid_sample, , drop = FALSE]
-    test_labels <- rsig.ob$Group[!is_centroid_sample]
+    # calculate centroids for each group
+    centroids <- lapply(centroid_groups, function(g) {
+      colMeans(data_matrix[rsig.ob$Group == g, , drop = FALSE], na.rm = TRUE)
+    })
+    names(centroids) <- centroid_groups
 
-    # response group labels
-    experiment_group <- rsig.ob$Response[!is_centroid_sample]
+    # for all samples, compute distance to each centroid
+    dist_df_list <- lapply(centroid_groups, function(g) {
+      centroid_vec <- centroids[[g]]
+      distances <- apply(data_matrix, 1, function(x)
+        sqrt(sum((x - centroid_vec) ^ 2))
+      )
+      data.frame(
+        Sample = rownames(data_matrix),
+        Dataset = rsig.ob$Dataset,
+        Centroid = g,
+        Distance = distances,
+        Method = method_name
+      )
+    })
 
-    # euclidean distances
-    dist_to_responder <- apply(test_matrix, 1, function(x) dist(rbind(x, responder_centroid), method = "euclidean"))
-    dist_to_nonresponder <- apply(test_matrix, 1, function(x) dist(rbind(x, nonresponder_centroid), method = "euclidean"))
-
-    # formatted df with OriginalGroup column
-    data.frame(
-      Sample = rownames(test_matrix),
-      ExperimentalGroup = experiment_group,
-      rsig.responder = dist_to_responder,
-      rsig.non_responder = dist_to_nonresponder,
-      Method = method_name
-    )
+    bind_rows(dist_df_list)
   }
 
-  # distance calc for each df
+  # compute for all transformations
   results_list <- mapply(
     calculate_distances,
     data_matrix = data_matrices,
@@ -80,8 +79,6 @@ dist_to_centroid <- function(rsig.ob) {
     SIMPLIFY = FALSE
   )
 
-  # object to return
-  bind_rows(results_list) %>%
-    pivot_longer(cols = starts_with("rsig"), names_to = "Centroid", values_to = "Distance")
+  bind_rows(results_list)
 }
 

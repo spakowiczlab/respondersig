@@ -5,6 +5,7 @@
 #'
 #' @param tax A dataframe with standard aggregated Metaphlan output, included a `sample` column
 #' @param meta A dataframe with 2 columns - `sample` and `response`. `sample` should correspond to `sample` in tax df.
+#' @param group.var a character string specifying the variable to split by (default is \code{"response"})
 #' @param met.version a character string specifying Metaphlan version. Must be `"Metaphlan3"` or `"Metaphlan4"`. (default is \code{"Metaphlan4"})
 #' @param data.type a character string specifying data type. Must be `"RA"` or `"counts"`. (default is \code{"RA"})
 #' @param tax.level a character string specifying desired taxonomic level. Must be `"Kingdom"`, `"Phylum"`, `"Class"`, `"Order"`, `"Family"`, `"Genus"`, `"Species"`, `"Strain"`, or `"All"`. (default is \code{"Genus"})
@@ -22,6 +23,7 @@
 #'
 prep_input <- function(tax,
                       meta,
+                      group.var = "response",
                       met.version = "Metaphlan4",
                       data.type = "RA",
                       tax.level = "Genus",
@@ -90,11 +92,14 @@ prep_input <- function(tax,
   met.tab <- met.tab %>%
     dplyr::filter(sample %in% r.meta$sample) %>%
     dplyr::select(sample, clade_name, relative_abundance) %>%
-    left_join(r.meta)
+    left_join(r.meta) %>%
+    dplyr::select(sample, clade_name, relative_abundance, dataset, all_of(group.var))
 
   tax <- tax %>%
     dplyr::select(sample, clade_name, relative_abundance) %>%
-    left_join(meta)
+    left_join(meta) %>%
+    dplyr::select(sample, clade_name, relative_abundance, dataset, all_of(group.var))
+
   # combine with input data and filter to desired level
   # would be nice if this could be flexible to input type
   # i.e. straight from metaphlan or further processed, like a count matrix
@@ -106,12 +111,21 @@ prep_input <- function(tax,
   # get dataset factor
   dataset <- factor(comb.tab$dataset, levels = c('Frankel_2017', 'Gopalakrishnan_2019',
                                                  'Matson_2019', 'McCulloch_2022', 'Peters_2019', 'Experimental'))
+
   # get response factor w/ first two levels specified
-  v1 <- c('Responder', 'Non_Responder')
-  response <- factor(comb.tab$response, levels = c(v1, sort(setdiff(comb.tab$response, v1))))
+  # v1 <- c('Responder', 'Non_Responder')
+  # response <- factor(comb.tab$response, levels = c(v1, sort(setdiff(comb.tab$response, v1))))
+  # make general
+  group_vec <- comb.tab[[group.var]]
+
+  # ensure it's a factor, putting 'Responder' and 'Non_Responder' first if they exist
+  v1 <- c("Responder", "Non_Responder")
+  group_levels <- c(v1[v1 %in% unique(group_vec)],
+                    sort(setdiff(unique(group_vec), v1)))
+  group <- factor(group_vec, levels = group_levels)
 
   comb.tab <- comb.tab %>%
-    dplyr::select(-response, -dataset) %>%
+    dplyr::select(-any_of(c(group.var, "dataset"))) %>%
     tibble::column_to_rownames("sample")
 
   # rowSums should all be approx 1
@@ -119,12 +133,36 @@ prep_input <- function(tax,
     comb.tab <- comb.tab/100
   }
 
+  # Identify extra columns in user metadata
+  extra_cols <- setdiff(names(meta), names(r.meta))
+
+  if(length(extra_cols) > 0){
+    warning(paste("The following columns in your metadata are not recognized and will be ignored:",
+                  paste(extra_cols, collapse = ", ")))
+    # Optionally remove them:
+    meta <- meta[, setdiff(names(meta), extra_cols), drop = FALSE]
+  }
+
+  # Now ensure missing columns in user metadata get NA
+  missing_cols <- setdiff(names(r.meta), names(meta))
+  for(col in missing_cols) meta[[col]] <- NA
+
+  # Combine metadata
+  full_meta <- dplyr::bind_rows(
+    r.meta %>% dplyr::mutate(dataset = as.character(dataset)),
+    meta %>% dplyr::mutate(dataset = "Experimental")
+  )
+
+  # Reorder to match comb.tab rownames
+  full_meta <- full_meta[match(rownames(comb.tab), full_meta$sample), , drop = FALSE]
+
   # Return objects if no batch correction is desired
   if(!batch.correct){
     obs <- structure(
       list(
-        Group =  dataset,
-        Response = response,
+        Group = group,
+        Dataset =  dataset,
+        Clinical = full_meta,
         Uncorrected = comb.tab
       ),
       class = "respondersigInput",
@@ -176,8 +214,8 @@ prep_input <- function(tax,
   # Iterate through values of n
   repeat {
     trt.tune <- mixOmics::plsda(X = clr,
-                      Y = response,
-                      ncomp = n.r)
+                                Y = group,
+                                ncomp = n.r)
     cumulative_expl_var.r <- sum(trt.tune$prop_expl_var$Y[seq_len(n.r)])
     if (cumulative_expl_var.r >= 1) {
       break
@@ -189,10 +227,10 @@ prep_input <- function(tax,
   n.b <- 1
   repeat {
     batch.tune <- PLSDAbatch::PLSDA_batch(X = clr,
-                              Y.trt = response,
-                              ncomp.trt = n.r,
-                              Y.bat = dataset,
-                              ncomp.bat = n.b)
+                                          Y.trt = group,
+                                          ncomp.trt = n.r,
+                                          Y.bat = dataset,
+                                          ncomp.bat = n.b)
     cumulative_expl_var.b <- sum(batch.tune$explained_variance.bat$Y[seq_len(n.b)])
     if(cumulative_expl_var.b >= 1) {
       break
@@ -201,10 +239,10 @@ prep_input <- function(tax,
   }
 
   PLSDA_batch.res <- PLSDAbatch::PLSDA_batch(X = clr,
-                                 Y.trt = response,
-                                 ncomp.trt = n.r,
-                                 Y.bat = dataset,
-                                 ncomp.bat = n.b)
+                                             Y.trt = group,
+                                             ncomp.trt = n.r,
+                                             Y.bat = dataset,
+                                             ncomp.bat = n.b)
 
   PLSDA_batch <- PLSDA_batch.res$X.nobatch
 
@@ -242,12 +280,12 @@ prep_input <- function(tax,
   # estimate the number of variables to select per treatment component
   # ncomp = 2, since we are interested in representing in 2D space
   trt.tune.s <- mixOmics::tune.splsda(X = clr,
-                            Y = response,
-                            ncomp = n.rs,
-                            test.keepX = test.keep,
-                            validation = 'Mfold',
-                            folds = 5,
-                            nrepeat = 10)
+                                      Y = group,
+                                      ncomp = n.rs,
+                                      test.keepX = test.keep,
+                                      validation = 'Mfold',
+                                      folds = 5,
+                                      nrepeat = 10)
 
   keepX <- as.numeric(trt.tune.s$choice.keepX)
 
@@ -255,11 +293,11 @@ prep_input <- function(tax,
   n.bs <- 1
   repeat {
     batch.tune.s <- PLSDAbatch::PLSDA_batch(X = clr,
-                                Y.trt = response,
-                                ncomp.trt = n.rs,
-                                keepX.trt = keepX,
-                                Y.bat = dataset,
-                                ncomp.bat = n.bs)
+                                            Y.trt = group,
+                                            ncomp.trt = n.rs,
+                                            keepX.trt = keepX,
+                                            Y.bat = dataset,
+                                            ncomp.bat = n.bs)
     cumulative_expl_var.bs <- sum(batch.tune.s$explained_variance.bat$Y[seq_len(n.bs)])
     if(cumulative_expl_var.bs >= 1) {
       break
@@ -268,11 +306,11 @@ prep_input <- function(tax,
   }
 
   sPLSDA_batch.res <- PLSDAbatch::PLSDA_batch(X = clr,
-                                  Y.trt = response,
-                                  Y.bat = dataset,
-                                  ncomp.trt = n.rs,
-                                  keepX.trt = keepX,
-                                  ncomp.bat = n.bs)
+                                              Y.trt = group,
+                                              Y.bat = dataset,
+                                              ncomp.trt = n.rs,
+                                              keepX.trt = keepX,
+                                              ncomp.bat = n.bs)
   sPLSDA_batch <- sPLSDA_batch.res$X.nobatch
 
   # visualize
@@ -282,18 +320,18 @@ prep_input <- function(tax,
   pca.sPLSDA_batch <- mixOmics::pca(sPLSDA_batch, ncomp = 3, scale = TRUE)
 
   grid.plot <- gridExtra::grid.arrange(PLSDAbatch::Scatter_Density(object = pca.before,
-                                            batch = dataset,
-                                            title = "Before Correction"),
-                            PLSDAbatch::Scatter_Density(object = pca.log,
-                                            batch = dataset,
-                                            title = 'Log-transformed'),
-                            PLSDAbatch::Scatter_Density(object = pca.PLSDA_batch,
-                                            batch = dataset,
-                                            title = 'PLSDA-batch'),
-                            PLSDAbatch::Scatter_Density(object = pca.sPLSDA_batch,
-                                            batch = dataset,
-                                            title = 'sPLSDA-batch'),
-                            ncol = 2)
+                                                                   batch = dataset,
+                                                                   title = "Before Correction"),
+                                       PLSDAbatch::Scatter_Density(object = pca.log,
+                                                                   batch = dataset,
+                                                                   title = 'Log-transformed'),
+                                       PLSDAbatch::Scatter_Density(object = pca.PLSDA_batch,
+                                                                   batch = dataset,
+                                                                   title = 'PLSDA-batch'),
+                                       PLSDAbatch::Scatter_Density(object = pca.sPLSDA_batch,
+                                                                   batch = dataset,
+                                                                   title = 'sPLSDA-batch'),
+                                       ncol = 2)
   # ScatterDensity doens't return proper ggplot object
   # Can switch this to save once we switch to homemade plotting function
   # ggsave(grid.plot, "respondersig-batch-correct-PCA.png", height = 12, width = 12)
@@ -301,8 +339,9 @@ prep_input <- function(tax,
   # return all versions
   obs <- structure(
     list(
-      Group =  dataset,
-      Response = response,
+      Group = group,
+      Dataset =  dataset,
+      Clinical = full_meta,
       Uncorrected = comb.tab,
       Log.transformed = as.data.frame(clr),
       PLSDA = as.data.frame(PLSDA_batch),

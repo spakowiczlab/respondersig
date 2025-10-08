@@ -7,6 +7,7 @@
 prep_input(
   tax,
   meta,
+  group.var = "response",
   met.version = "Metaphlan4",
   data.type = "RA",
   tax.level = "Genus",
@@ -18,6 +19,8 @@ prep_input(
 \item{tax}{A dataframe with standard aggregated Metaphlan output, included a \code{sample} column}
 
 \item{meta}{A dataframe with 2 columns - \code{sample} and \code{response}. \code{sample} should correspond to \code{sample} in tax df.}
+
+\item{group.var}{a character string specifying the variable to split by (default is \code{"response"})}
 
 \item{met.version}{a character string specifying Metaphlan version. Must be \code{"Metaphlan3"} or \code{"Metaphlan4"}. (default is \code{"Metaphlan4"})}
 

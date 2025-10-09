@@ -85,7 +85,8 @@ prep_input <- function(tax,
 
   r.meta <- r.meta %>%
     dplyr::select(-timepoint) %>%
-    dplyr::mutate(dataset = as.character(dataset))
+    dplyr::mutate(dataset = as.character(dataset)) %>%
+    dplyr::filter(!is.na(.data[[group.var]]))
   meta <- meta %>%
     dplyr::mutate(dataset = "Experimental")
 
@@ -144,8 +145,23 @@ prep_input <- function(tax,
   }
 
   # Now ensure missing columns in user metadata get NA
-  missing_cols <- setdiff(names(r.meta), names(meta))
-  for(col in missing_cols) meta[[col]] <- NA
+  all_cols <- union(names(r.meta), names(meta))
+  for(col in setdiff(all_cols, names(r.meta))) r.meta[[col]] <- NA
+  for(col in setdiff(all_cols, names(meta))) meta[[col]] <- NA
+
+  r.meta <- r.meta[, all_cols]
+  meta <- meta[, all_cols]
+
+  common_cols <- intersect(names(r.meta), names(meta))
+
+  # Convert common columns to the same type
+  for(col in common_cols){
+    if(!inherits(r.meta[[col]], class(meta[[col]]))){
+      # Coerce both to character
+      r.meta[[col]] <- as.character(r.meta[[col]])
+      meta[[col]] <- as.character(meta[[col]])
+    }
+  }
 
   # Combine metadata
   full_meta <- dplyr::bind_rows(
@@ -184,6 +200,8 @@ prep_input <- function(tax,
     clr <- mixOmics::logratio.transfo(X = as.matrix(comb.tab), logratio = 'CLR', offset = 0.01)
     class(clr) = 'matrix'
   }
+
+  dataset <- factor(dataset)
 
   # PLSDA plot function uses mixOmics PCA...maybe we should use vegan pca ?
   # pca.before <- mixOmics::pca(clr, ncomp = 3, scale = TRUE)

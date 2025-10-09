@@ -37,41 +37,50 @@
 #'
 dist_to_centroid <- function(rsig.ob) {
 
-  # identify which transformed matrices are available
+  # Identify which matrices are available
   data_matrices <- rsig.ob[setdiff(names(rsig.ob), c("Dataset", "Group", "Clinical"))]
 
-  # function to calculate distances for a single matrix
+  # Function to calculate distances for one matrix
   calculate_distances <- function(data_matrix, method_name) {
     data_matrix <- as.matrix(data_matrix)
     mode(data_matrix) <- "numeric"
 
-    centroid_groups <- unique(rsig.ob$Group)
+    # Reference samples: used to compute centroids
+    ref_samples <- rsig.ob$Dataset != "Experimental"
+    centroid_groups <- unique(rsig.ob$Group[ref_samples])
 
-    # calculate centroids for each group
+    # calculate centroids for each reference group dynamically
     centroids <- lapply(centroid_groups, function(g) {
-      colMeans(data_matrix[rsig.ob$Group == g, , drop = FALSE], na.rm = TRUE)
+      colMeans(data_matrix[ref_samples & rsig.ob$Group == g, , drop = FALSE], na.rm = TRUE)
     })
-    names(centroids) <- centroid_groups
+    names(centroids) <- paste0("rsig.", centroid_groups)
 
-    # for all samples, compute distance to each centroid
-    dist_df_list <- lapply(centroid_groups, function(g) {
+    # Experimental samples: compute distances to reference centroids
+    exp_samples <- rsig.ob$Dataset == "Experimental"
+    test_matrix <- data_matrix[exp_samples, , drop = FALSE]
+    test_labels <- rsig.ob$Group[exp_samples]
+
+    # Compute distances using dist() function
+    dist_df_list <- lapply(names(centroids), function(g) {
       centroid_vec <- centroids[[g]]
-      distances <- apply(data_matrix, 1, function(x)
-        sqrt(sum((x - centroid_vec) ^ 2))
+      distances <- apply(test_matrix, 1, function(x)
+        as.numeric(dist(rbind(x, centroid_vec), method = "euclidean"))
       )
       data.frame(
-        Sample = rownames(data_matrix),
-        Dataset = rsig.ob$Dataset,
+        Sample = rownames(test_matrix),
+        Dataset = "Experimental",
+        ExperimentalGroup = test_labels,
         Centroid = g,
         Distance = distances,
-        Method = method_name
+        Method = method_name,
+        stringsAsFactors = FALSE
       )
     })
 
     bind_rows(dist_df_list)
   }
 
-  # compute for all transformations
+  # Compute distances for each available matrix
   results_list <- mapply(
     calculate_distances,
     data_matrix = data_matrices,
@@ -81,4 +90,3 @@ dist_to_centroid <- function(rsig.ob) {
 
   bind_rows(results_list)
 }
-

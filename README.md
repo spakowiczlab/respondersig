@@ -1,5 +1,6 @@
 <h1>
 respondersig
+<a href="https://doi.org/10.5281/zenodo.24667846"><img src="https://zenodo.org/badge/github/925425044.png" alt="DOI" height="20"></a>
 <img src="man/figures/logo.png" align="right" width="156" alt="respondersig hex sticker: public microbiome studies are processed uniformly so a small trial can be compared with the larger literature">
 <br clear="all">
 </h1>

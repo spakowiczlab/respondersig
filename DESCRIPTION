@@ -26,7 +26,7 @@ Imports:
     cowplot
 Description: Defines responder/non-responder microbial signatures from uniformly
     processed data collected from a multitude of ICI/response clinical trials. 
-License: MIT + file LICENSE
+License: PolyForm Noncommercial License 1.0.0 + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
